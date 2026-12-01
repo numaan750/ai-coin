@@ -100,7 +100,7 @@ async function BlogListing() {
               ))}
             </div>
           ) : (
-            <p className="rounded-2xl border border-white/10 bg-[#171717] p-6 text-white/70">
+            <p className="rounded-2xl border border-white/10 bg-[#171717] p-6 text-white/70 text-center">
               Blogs are coming soon. Please check back soon.
             </p>
           )}

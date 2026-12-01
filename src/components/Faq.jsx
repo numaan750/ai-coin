@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 
 const faqs = [
   {
@@ -29,6 +32,8 @@ const faqs = [
 ];
 
 export default function Faq() {
+  const [openIndex, setOpenIndex] = useState(0);
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -78,26 +83,44 @@ export default function Faq() {
           />
 
           <div className="flex flex-col gap-3">
-            {faqs.map((faq, index) => (
-              <details
-                key={faq.question}
-                open={index === 0}
-                className="group rounded-xl border-b-2 border-[#F4C430] bg-[#111] px-5 py-5"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-[16px] font-semibold text-white [&::-webkit-details-marker]:hidden md:text-[18px]">
-                  {faq.question}
-                  <span
-                    aria-hidden="true"
-                    className="text-2xl leading-none text-[#F4C430] transition-transform group-open:rotate-45"
+            {faqs.map((faq, index) => {
+              const isOpen = openIndex === index;
+
+              return (
+                <div
+                  key={faq.question}
+                  className="group rounded-xl border-b-2 border-[#F4C430] bg-[#111] px-5 py-5"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${index}`}
+                    onClick={() => setOpenIndex(isOpen ? null : index)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 text-left text-[16px] font-semibold text-white md:text-[18px]"
                   >
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 text-base leading-relaxed text-gray-300">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
+                    {faq.question}
+                    <span
+                      aria-hidden="true"
+                      className={`text-2xl leading-none text-[#F4C430] transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
+                    >
+                      +
+                    </span>
+                  </button>
+                  <div
+                    id={`faq-answer-${index}`}
+                    aria-hidden={!isOpen}
+                    inert={!isOpen}
+                    className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                  >
+                    <div className="min-h-0 overflow-hidden">
+                      <p className="mt-3 text-base leading-relaxed text-gray-300">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
