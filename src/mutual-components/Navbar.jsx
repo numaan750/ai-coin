@@ -5,42 +5,41 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FaApple, FaBars, FaTimes } from "react-icons/fa";
+import { getHomeContent, getLocaleFromPathname, getLocalizedHomePath, isSupportedLocale } from "@/lib/homeContent";
+import { scrollToSection } from "@/lib/scrollToSection";
 
 const pendingSectionKey = "coinora-pending-section";
-
-const navLinks = [
-  { name: "Home", href: "/", sectionId: "home" },
-  // { name: "Features", href: "/", sectionId: "features" },
-  // { name: "How It Works", href: "/", sectionId: "how-it-works" },
-  { name: "Apps", href: "/", sectionId: "about-app" },
-  { name: "About Us", href: "/about" },
-  { name: "Discover", href: "/", sectionId: "discovery" },
-  { name: "Blog", href: "/blog" },
-  { name: "Contact Us", href: "/", sectionId: "contact" },
-];
-
-function scrollToSection(sectionId) {
-  if (sectionId === "home") {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
-  }
-
-  document
-    .getElementById(sectionId)
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [navVisible, setNavVisible] = useState(true);
   const pathname = usePathname();
   const router = useRouter();
+  const locale = getLocaleFromPathname(pathname);
+  const content = getHomeContent(locale);
+  const homePath = getLocalizedHomePath(pathname);
+  const segment = pathname.split("/").filter(Boolean)[0];
+  const isHomeRoute = pathname === "/" || isSupportedLocale(segment);
+  const localizedNavLinks = [
+    { name: content.shell.nav.home, href: homePath, sectionId: "home" },
+    { name: content.shell.nav.apps, href: homePath, sectionId: "about-app" },
+    { name: content.shell.nav.about, href: "/about" },
+    { name: content.shell.nav.discover, href: homePath, sectionId: "discovery" },
+    { name: content.shell.nav.blog, href: "/blog" },
+    { name: content.shell.nav.contact, href: homePath, sectionId: "contact" },
+  ];
 
   useEffect(() => {
     let previousScrollY = window.scrollY;
 
     function handleScroll() {
       const currentScrollY = window.scrollY;
+
+      if (document.documentElement.dataset.sectionNavigation === "true") {
+        setNavVisible(false);
+        previousScrollY = currentScrollY;
+        return;
+      }
 
       if (open) {
         setNavVisible(true);
@@ -64,30 +63,41 @@ export default function Navbar() {
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("coinora:section-navigation-start", hideNav);
+
+    function hideNav() {
+      setNavVisible(false);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("coinora:section-navigation-start", hideNav);
+    };
   }, [open]);
 
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (!isHomeRoute) return;
 
     const sectionId = window.sessionStorage.getItem(pendingSectionKey);
     if (!sectionId) return;
 
     window.sessionStorage.removeItem(pendingSectionKey);
-    window.requestAnimationFrame(() => scrollToSection(sectionId));
-  }, [pathname]);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => scrollToSection(sectionId));
+    });
+  }, [pathname, isHomeRoute]);
 
   function handleSectionNavigation(event, sectionId) {
     event.preventDefault();
     setOpen(false);
 
-    if (pathname === "/") {
+    if (isHomeRoute) {
       scrollToSection(sectionId);
       return;
     }
 
     window.sessionStorage.setItem(pendingSectionKey, sectionId);
-    router.push("/");
+    router.push(homePath);
   }
 
   function handleNavClick(event, link) {
@@ -102,19 +112,19 @@ export default function Navbar() {
     event.preventDefault();
     setOpen(false);
 
-    if (pathname === "/") {
+    if (isHomeRoute) {
       scrollToSection("home");
       return;
     }
 
     window.sessionStorage.setItem(pendingSectionKey, "home");
-    router.push("/");
+    router.push(homePath);
   }
 
   return (
     <header
       className={`sticky top-0 z-50 pt-4 transition-transform duration-300 ease-in-out ${
-        pathname === "/" ? "-mb-20" : ""
+        isHomeRoute ? "-mb-20" : ""
       } ${
         navVisible ? "translate-y-0" : "-translate-y-full"
       }`}
@@ -123,7 +133,7 @@ export default function Navbar() {
         <div className="flex items-center gap-3 md:flex-1">
           <button
             onClick={() => setOpen(!open)}
-            aria-label="Toggle menu"
+            aria-label={content.shell.nav.toggle}
             aria-expanded={open}
             className="text-3xl text-white xl:hidden"
           >
@@ -131,27 +141,27 @@ export default function Navbar() {
           </button>
 
           <Link
-            href="/"
+            href={homePath}
             onClick={handleLogoClick}
-            aria-label="Go to homepage"
+            aria-label={content.shell.nav.homepage}
             className="flex items-center gap-3"
           >
             <Image
               src="/coinora-logo.png"
-              alt="AI Coin Identifier"
+              alt={content.shell.nav.logoAlt}
               width={40}
               height={40}
               sizes="40px"
               className="rounded-lg"
             />
             <span className="hidden text-lg font-bold text-[#E5B22E] sm:block">
-              AI Coin Identifier
+              {content.hero.title.includes("Münze") ? "AI Coin Identifier" : "AI Coin Identifier"}
             </span>
           </Link>
         </div>
 
         <ul className="hidden items-center gap-8 text-[16px] font-semibold text-white xl:flex">
-          {navLinks.map((link) => (
+          {localizedNavLinks.map((link) => (
             <li key={link.name}>
               <Link
                 href={link.href}
@@ -166,19 +176,19 @@ export default function Navbar() {
 
         <div className="flex md:flex-1 md:justify-end">
           <a
-            href="https://apps.apple.com/pk/app/coin-identifier-coinora/id6755302284"
+            href={content.appStoreUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-xl bg-[#E5B22E] px-4 py-2 text-[16px] font-semibold text-black"
           >
             <FaApple />
-            Get The App
+            {content.shell.nav.getApp}
           </a>
         </div>
 
         {open && (
           <ul className="absolute left-0 top-full mt-2 flex w-full flex-col gap-4 rounded-2xl bg-[#222] p-5 font-semibold text-white xl:hidden">
-            {navLinks.map((link) => (
+            {localizedNavLinks.map((link) => (
               <li key={link.name}>
                 <Link
                   href={link.href}

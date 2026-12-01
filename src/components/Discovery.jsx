@@ -7,34 +7,32 @@ const smallImages = [
   "/home-images/AI-Powered Coin Discovery-4.png",
 ];
 
-export default function Discovery() {
+export default function Discovery({ content }) {
   return (
     <section className="bg-[#222222] py-12 md:py-16">
       <div className="mycontainer">
         <h2 className="text-center text-[28px] font-bold text-white md:text-[32px]">
-          AI-Powered Coin Discovery
+          {content.title}
         </h2>
         <p className="mx-auto mt-3 max-w-[650px] text-center text-base text-white md:text-[18px]">
-          Discover rare, historical, and modern coins with smart AI
-          categorization. Search, scan, and learn—AI makes coin discovery
-          effortless.
+          {content.description}
         </p>
 
         <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 xl:gap-5 md:grid-cols-[1.8fr_1fr_1fr]">
           <Image
             src="/home-images/AI-Powered-Coin-Discovery.png"
-            alt="Hands holding gold coins"
+            alt={content.largeImageAlt}
             width={600}
             height={700}
             sizes="(max-width: 767px) 92vw, 50vw"
             className="col-span-2 h-auto w-full rounded-[28px] border border-[#FFFFFF80] md:col-span-1 md:row-span-2"
           />
 
-          {smallImages.map((src) => (
+          {smallImages.map((src, index) => (
             <Image
               key={src}
               src={src}
-              alt="Coin"
+              alt={content.smallImageAlts[index]}
               width={400}
               height={400}
               sizes="(max-width: 767px) 45vw, 24vw"

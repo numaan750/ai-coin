@@ -1,39 +1,29 @@
 import Image from "next/image";
 
-const steps = [
+const stepPositions = [
   {
-    number: 1,
-    title: "Photograph",
-    text: "Take or upload a clear photo of the front of your coin.",
     mobile: "self-start ml-4 sm:ml-16",
     position: "lg:left-[33%] lg:top-[40%]",
   },
   {
-    number: 2,
-    title: "Analyze",
-    text: "The AI reviews visible designs, text, shape, and color.",
     mobile: "self-end mr-4 sm:mr-16",
     position: "lg:left-[58%] lg:top-[55%]",
   },
   {
-    number: 3,
-    title: "Explore",
-    text: "Review possible matches, coin details, and estimated information.",
     mobile: "self-start ml-4 sm:ml-16",
     position: "lg:left-[81%] lg:top-[25%]",
   },
 ];
 
-export default function HowItWorks() {
+export default function HowItWorks({ content }) {
   return (
     <section className="relative overflow-hidden bg-[#111] py-12 md:py-16">
       <div className="mycontainer relative">
         <h2 className="text-center text-[28px] font-bold text-white md:text-[32px]">
-          How the AI Coin Identifier Works
+          {content.title}
         </h2>
         <p className="mx-auto mt-3 max-w-[650px] text-center text-base leading-relaxed text-white/80 md:text-[18px]">
-          Wondering how to identify a coin from a photo? Coinora guides you
-          through three clear steps.
+          {content.description}
         </p>
 
         <div className="relative isolate mt-10 flex flex-col items-center gap-10 lg:block lg:h-[420px]">
@@ -69,13 +59,13 @@ export default function HowItWorks() {
             />
           </svg>
 
-          {steps.map((step) => (
+          {content.steps.map((step, index) => (
             <article
-              key={step.number}
-              className={`relative z-10 flex h-[190px] w-[190px] flex-col items-center justify-center rounded-full border-8 border-[#443D2A] bg-[#FFE89E] px-4 text-center lg:absolute lg:m-0 lg:-translate-x-1/2 lg:-translate-y-1/2 ${step.mobile} ${step.position}`}
+              key={step.title}
+              className={`relative z-10 flex h-[190px] w-[190px] flex-col items-center justify-center rounded-full border-8 border-[#443D2A] bg-[#FFE89E] px-4 text-center lg:absolute lg:m-0 lg:-translate-x-1/2 lg:-translate-y-1/2 ${stepPositions[index].mobile} ${stepPositions[index].position}`}
             >
               <span className="rounded-full bg-[#F4C430] px-3 py-1 text-sm font-semibold text-black">
-                Step {step.number}
+                {content.stepLabel} {index + 1}
               </span>
               <h3 className="mt-2 text-[18px] font-extrabold text-[#1c1c1c]">
                 {step.title}

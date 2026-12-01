@@ -4,12 +4,6 @@ import Image from "next/image";
 import { FaRegEnvelope, FaMapMarkerAlt, FaPhoneAlt } from "react-icons/fa";
 import { useCallback, useEffect, useState } from "react";
 
-const info = [
-  { text: "support@coinora.com", icon: FaRegEnvelope },
-  { text: "Faisalabad, Pakistan", icon: FaMapMarkerAlt },
-  { text: "+92 (300) 1234 968", icon: FaPhoneAlt },
-];
-
 const inputClass =
   "w-full rounded-[15px] bg-[#00000033] px-3 py-4 text-[16px] md:text-[18px] text-white placeholder:text-white outline-none focus:ring-1 focus:ring-[#F4C430] disabled:cursor-not-allowed disabled:opacity-60";
 
@@ -33,7 +27,12 @@ async function requestCaptcha() {
   return result;
 }
 
-export default function Contact() {
+export default function Contact({ content, onReady }) {
+  const localizedInfo = [
+    { text: "support@coinora.com", icon: FaRegEnvelope },
+    { text: content.location, icon: FaMapMarkerAlt },
+    { text: "+92 (300) 1234 968", icon: FaPhoneAlt },
+  ];
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
@@ -85,6 +84,10 @@ export default function Contact() {
       isActive = false;
     };
   }, []);
+
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
 
   function handleFieldChange(event) {
     const { name, value } = event.target;
@@ -146,14 +149,13 @@ export default function Contact() {
     <section className="bg-[#222222] pt-12 md:pt-16 pb-6 md:pb-8">
       <div className="mycontainer">
         <h2 className="text-center text-[28px] font-bold text-white md:text-[32px]">
-          Get In Touch With Us
+          {content.title}
         </h2>
         <p className="mx-auto mt-3 max-w-[600px] text-center text-base text-white md:text-[18px]">
-          We are committed to processing the information in order to contact you
-          and talk about your project.
+          {content.description}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          {info.map(({ text, icon: Icon }) => (
+          {localizedInfo.map(({ text, icon: Icon }) => (
             <div
               key={text}
               className="flex items-center gap-2 rounded-full bg-[#3a3a3a] px-5 py-3 text-sm text-white"
@@ -197,11 +199,10 @@ export default function Contact() {
                   </svg>
                 </div>
                 <h3 className="text-2xl font-bold text-white">
-                  Message sent successfully!
+                  {content.successTitle}
                 </h3>
                 <p className="mt-3 max-w-sm text-base text-white/75">
-                  Thanks for reaching out. We have received your message and
-                  will get back to you soon.
+                  {content.successText}
                 </p>
               </div>
             ) : (
@@ -214,7 +215,7 @@ export default function Contact() {
                     <input
                       type="text"
                       name="firstName"
-                      placeholder="First Name"
+                      placeholder={content.fields.firstName}
                       autoComplete="given-name"
                       maxLength={80}
                       required
@@ -225,7 +226,7 @@ export default function Contact() {
                     <input
                       type="text"
                       name="lastName"
-                      placeholder="Last Name"
+                      placeholder={content.fields.lastName}
                       autoComplete="family-name"
                       maxLength={80}
                       required
@@ -238,7 +239,7 @@ export default function Contact() {
                   <input
                     type="email"
                     name="email"
-                    placeholder="Email"
+                    placeholder={content.fields.email}
                     autoComplete="email"
                     maxLength={254}
                     required
@@ -251,7 +252,7 @@ export default function Contact() {
                     <input
                       type="tel"
                       name="phone"
-                      placeholder="Phone Number"
+                      placeholder={content.fields.phone}
                       autoComplete="tel"
                       maxLength={40}
                       required
@@ -262,7 +263,7 @@ export default function Contact() {
                     <input
                       type="text"
                       name="subject"
-                      placeholder="Subject"
+                      placeholder={content.fields.subject}
                       maxLength={200}
                       required
                       value={formValues.subject}
@@ -273,7 +274,7 @@ export default function Contact() {
 
                   <textarea
                     name="message"
-                    placeholder="Message"
+                    placeholder={content.fields.message}
                     rows={4}
                     maxLength={5000}
                     required
@@ -285,13 +286,13 @@ export default function Contact() {
                   <div className="mt-4 rounded-[15px] border border-white/10 bg-[#222222] p-4">
                     <div className="flex items-center justify-between gap-3">
                       <h3 className="text-base font-semibold text-white">
-                        Security check
+                        {content.securityTitle}
                       </h3>
                       <button
                         type="button"
                         onClick={loadCaptcha}
                         disabled={captchaLoading}
-                        aria-label="Get a new security code"
+                        aria-label={content.newCodeAria}
                         className="flex cursor-pointer items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-[#F4C430] transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <svg
@@ -308,7 +309,7 @@ export default function Contact() {
                             strokeLinejoin="round"
                           />
                         </svg>
-                        New code
+                        {content.newCode}
                       </button>
                     </div>
 
@@ -316,7 +317,7 @@ export default function Contact() {
                       {captcha?.image ? (
                         <Image
                           src={captcha.image}
-                          alt="Security code with five characters"
+                          alt={content.captchaAlt}
                           width={300}
                           height={70}
                           unoptimized
@@ -325,8 +326,8 @@ export default function Contact() {
                       ) : (
                         <div className="flex h-[70px] items-center justify-center rounded-xl bg-[#3a3a3a] text-sm text-white/70">
                           {captchaLoading
-                            ? "Loading security check..."
-                            : "Security check unavailable"}
+                            ? content.captchaLoading
+                            : content.captchaUnavailable}
                         </div>
                       )}
 
@@ -335,13 +336,13 @@ export default function Contact() {
                           htmlFor="captchaAnswer"
                           className="block text-sm text-white/80"
                         >
-                          Enter the characters shown
+                          {content.captchaLabel}
                         </label>
                         <input
                           id="captchaAnswer"
                           type="text"
                           name="captchaAnswer"
-                          placeholder="Enter the characters shown"
+                          placeholder={content.captchaLabel}
                           autoComplete="off"
                           autoCapitalize="off"
                           spellCheck={false}
@@ -375,7 +376,7 @@ export default function Contact() {
                     disabled={!canSubmit}
                     className="mt-3 w-full cursor-pointer rounded-full bg-[#F4C430] py-3 text-sm font-bold uppercase text-white transition-opacity hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {isSubmitting ? "Sending..." : "Send Message"}
+                    {isSubmitting ? content.sending : content.send}
                   </button>
                 </fieldset>
               </form>

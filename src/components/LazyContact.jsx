@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const Contact = dynamic(() => import("./Contact"), {
   loading: () => <ContactPlaceholder />,
@@ -26,9 +26,21 @@ function ContactPlaceholder() {
   );
 }
 
-export default function LazyContact() {
+export default function LazyContact({ content }) {
   const [shouldLoad, setShouldLoad] = useState(false);
+  const [contactLoaded, setContactLoaded] = useState(false);
   const triggerRef = useRef(null);
+  const markContactLoaded = useCallback(() => setContactLoaded(true), []);
+
+  useEffect(() => {
+    function loadForNavigation() {
+      setShouldLoad(true);
+    }
+
+    window.addEventListener("coinora:load-contact", loadForNavigation);
+    return () =>
+      window.removeEventListener("coinora:load-contact", loadForNavigation);
+  }, []);
 
   useEffect(() => {
     if (!triggerRef.current || shouldLoad) return undefined;
@@ -53,8 +65,12 @@ export default function LazyContact() {
   }, [shouldLoad]);
 
   return (
-    <div ref={triggerRef}>
-      {shouldLoad ? <Contact /> : <ContactPlaceholder />}
+    <div ref={triggerRef} data-contact-loaded={contactLoaded}>
+      {shouldLoad ? (
+        <Contact content={content} onReady={markContactLoaded} />
+      ) : (
+        <ContactPlaceholder />
+      )}
     </div>
   );
 }

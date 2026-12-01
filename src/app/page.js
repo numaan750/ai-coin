@@ -1,9 +1,37 @@
 import Main from "@/components/Main";
+import { getHomeContent, languageAlternates } from "@/lib/homeContent";
+
+const content = getHomeContent("us");
+const title = content.metadata.title;
+const description = content.metadata.description;
+const socialImage = {
+  url: "/home-images/About-AI-Coin-Identifier.png",
+  width: 2402,
+  height: 1422,
+  alt: content.metadata.socialImageAlt,
+};
 
 export const metadata = {
-  title: "AI Coin Identifier – Identify Coins From Photos | Coinora",
-  description:
-    "Use Coinora's AI Coin Identifier to identify old, rare, and modern coins from a photo, explore coin details, and organize your discoveries.",
+  title,
+  description,
+  alternates: {
+    canonical: "/",
+    languages: languageAlternates,
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Coinora",
+    title,
+    description,
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [socialImage],
+  },
 };
 
 export default function HomePage() {
