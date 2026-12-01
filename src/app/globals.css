@@ -1,0 +1,123 @@
+@import "tailwindcss";
+html,
+body {
+  background-color: #222222;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 7rem;
+}
+
+body {
+  min-width: 320px;
+  overflow-x: hidden;
+}
+
+button,
+a,
+input,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mycontainer {
+  width: 90%;
+  max-width: 1440px;
+  margin: auto;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .mycontainer {
+    width: 92%;
+  }
+}
+
+.blog-content {
+  color: rgb(255 255 255 / 75%);
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.blog-content h2,
+.blog-content h3,
+.blog-content h4,
+.blog-content h5,
+.blog-content h6 {
+  scroll-margin-top: 7rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  color: white;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.blog-content h2 {
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  padding-bottom: 0.75rem;
+  font-size: 1.75rem;
+}
+
+.blog-content h3 {
+  font-size: 1.375rem;
+}
+
+.blog-content p,
+.blog-content ul,
+.blog-content ol,
+.blog-content blockquote,
+.blog-content figure,
+.blog-content table {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.blog-content ul,
+.blog-content ol {
+  padding-left: 1.5rem;
+}
+
+.blog-content ul {
+  list-style: disc;
+}
+
+.blog-content ol {
+  list-style: decimal;
+}
+
+.blog-content li + li {
+  margin-top: 0.5rem;
+}
+
+.blog-content a {
+  color: #f4c430;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+}
+
+.blog-content blockquote {
+  border-left: 4px solid #f4c430;
+  border-radius: 0.75rem;
+  background: #2b281e;
+  padding: 1rem 1.25rem;
+}
+
+.blog-content table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.blog-content th,
+.blog-content td {
+  border: 1px solid rgb(255 255 255 / 15%);
+  padding: 0.75rem;
+  text-align: left;
+}
