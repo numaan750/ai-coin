@@ -1,3 +1,4 @@
+import "server-only";
 import sanitizeHtml from "sanitize-html";
 
 function slugifyHeading(value, index, usedIds) {
@@ -74,7 +75,7 @@ function sanitizeArticleBody(body, sections) {
     ]),
   );
 
-  return sanitizeHtml(body, {
+  const sanitizedBody = sanitizeHtml(body, {
     allowedTags: [
       ...sanitizeHtml.defaults.allowedTags,
       "figure",
@@ -122,6 +123,10 @@ function sanitizeArticleBody(body, sections) {
       }),
     },
   });
+
+  return sanitizedBody
+    .replaceAll("<table>", '<div class="blog-table-scroll"><table>')
+    .replaceAll("</table>", "</table></div>");
 }
 
 function firstString(...values) {
@@ -294,109 +299,192 @@ function getRecordWebsiteUrl(record) {
 }
 
 export async function getBlogPosts() {
-  const apiUrl = process.env.RANKONPILOT_API_URL;
-  const endpoint = process.env.RANKONPILOT_BLOG_ENDPOINT;
-  const apiKey = process.env.RANKONPILOT_API_KEY;
-  const websiteUrl = process.env.RANKONPILOT_WEBSITE_URL;
+  const apiUrl = process.env.RANKONPILOT_API_URL?.trim();
+  const endpoint = process.env.RANKONPILOT_BLOG_ENDPOINT?.trim();
+  const apiKey = process.env.RANKONPILOT_API_KEY?.trim();
+  const websiteUrl = process.env.RANKONPILOT_WEBSITE_URL?.trim();
 
   if (!apiUrl || !endpoint || !apiKey || !websiteUrl) {
-    return [];
+    throw new Error(
+      "RankOnPilot environment variables are missing."
+    );
   }
 
   const expectedOrigin = normalizedOrigin(websiteUrl);
+
   if (!expectedOrigin) {
-    console.error("RANKONPILOT_WEBSITE_URL is not a valid website URL.");
     throw new Error("RankOnPilot website URL is invalid.");
   }
 
-  const requestUrl = new URL(endpoint, apiUrl);
-  requestUrl.searchParams.set("websiteUrl", websiteUrl);
-  requestUrl.searchParams.set("limit", "50");
+  const allPosts = [];
+  const seenSlugs = new Set();
 
-  let response;
-  try {
-    response = await fetch(requestUrl, {
-  headers: {
-    Accept: "application/json",
-    Authorization: `Bearer ${apiKey}`,
-  },
-  next: {
-    revalidate: 3600,
-  },
-  redirect: "error",
-  signal: AbortSignal.timeout(10000),
-});
-  } catch (error) {
-    console.error("Could not reach the RankOnPilot blog API:", error);
-    throw new Error("Could not load articles from RankOnPilot.");
-  }
+  const limit = 100;
+  let page = 1;
 
-  if (!response.ok) {
-  const errorBody = await response.text();
+  while (true) {
+    const requestUrl = new URL(endpoint, apiUrl);
 
-  console.log("========== RANKONPILOT API ERROR ==========");
-  console.log("Status Code:", response.status);
-  console.log("Status Text:", response.statusText);
-  console.log("Retry After:", response.headers.get("retry-after"));
-  console.log("Rate Limit:", response.headers.get("x-ratelimit-limit"));
-  console.log("Remaining:", response.headers.get("x-ratelimit-remaining"));
-  console.log("Response Body:", errorBody);
-  console.log("==========================================");
+    requestUrl.searchParams.set("websiteUrl", websiteUrl);
+    requestUrl.searchParams.set("page", String(page));
+    requestUrl.searchParams.set("limit", String(limit));
 
-  throw new Error(
-    `RankOnPilot API failed with HTTP ${response.status}`
-  );
-}
+    const response = await fetch(requestUrl.toString(), {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        Accept: "application/json",
+        "x-api-key": apiKey,
+      },
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+    });
 
-  let payload;
-  try {
-    payload = await response.json();
-  } catch (error) {
-    console.error("RankOnPilot blog API returned invalid JSON:", error);
-    throw new Error("RankOnPilot returned an invalid blog response.");
-  }
+    if (!response.ok) {
+      const errorBody = await response.text();
 
-  const records = extractRecords(payload);
-  if (!records) {
-    console.error("RankOnPilot blog API response did not contain a blog list.");
-    throw new Error("RankOnPilot returned an unexpected blog response.");
-  }
+      if (process.env.NODE_ENV === "development") {
+        console.error("RankOnPilot API error:", {
+          status: response.status,
+          page,
+          message: errorBody
+            .replaceAll(apiKey, "[REDACTED]")
+            .slice(0, 1000),
+        });
+      }
 
-  const responseWebsiteUrl = firstString(
-    payload?.website?.url,
-    payload?.data?.website?.url,
-  );
-  const scopedRecords = records.filter((record) => {
-    const recordWebsiteUrl = getRecordWebsiteUrl(record) || responseWebsiteUrl;
-    return (
-      recordWebsiteUrl &&
-      normalizedOrigin(recordWebsiteUrl) === expectedOrigin
-    );
-  });
-
-  if (records.length && !scopedRecords.length) {
-    const hasWebsiteMetadata = records.some(
-      (record) => getRecordWebsiteUrl(record),
-    );
-    if (!hasWebsiteMetadata && !responseWebsiteUrl) {
-      console.error(
-        "RankOnPilot blog response did not identify which website its articles belong to.",
+      throw new Error(
+        `RankOnPilot API failed with HTTP ${response.status} on page ${page}.`
       );
-      throw new Error("RankOnPilot response could not be scoped to this website.");
     }
-  }
 
-  return scopedRecords
-    .filter((record) => {
+    const payload = await response.json();
+    const records = extractRecords(payload);
+
+    if (!records) {
+      throw new Error(
+        "RankOnPilot returned an unexpected blog response."
+      );
+    }
+
+    console.log(`RankOnPilot page ${page}:`, {
+      received: records.length,
+      pagination: payload?.pagination,
+      meta: payload?.meta,
+    });
+
+    if (records.length === 0) {
+      break;
+    }
+
+    const responseWebsiteUrl = firstString(
+      payload?.website?.url,
+      payload?.data?.website?.url
+    );
+
+    let newRecords = 0;
+
+    for (const record of records) {
+      const article = record?.article ?? record?.post ?? record;
+
+      if (!article || typeof article !== "object") {
+        continue;
+      }
+
+      const slug = firstString(article.slug);
+
+      if (!slug || seenSlugs.has(slug)) {
+        continue;
+      }
+
+      seenSlugs.add(slug);
+      newRecords++;
+
+      // Validate website when metadata is available
+      const recordWebsiteUrl =
+        getRecordWebsiteUrl(record) || responseWebsiteUrl;
+
+      if (
+        recordWebsiteUrl &&
+        normalizedOrigin(recordWebsiteUrl) !== expectedOrigin
+      ) {
+        continue;
+      }
+
+      // Only include published articles
       const status = String(
-        record?.status ?? record?.article?.status ?? record?.post?.status ?? "",
+        record?.status ?? article?.status ?? ""
       )
         .trim()
         .toLowerCase();
-      return !status || status === "published";
-    })
-    .map(normalizePost)
-    .filter(Boolean);
+
+      if (status && status !== "published") {
+        continue;
+      }
+
+      if (
+        article.published === false ||
+        article.isPublished === false ||
+        record.published === false ||
+        record.isPublished === false
+      ) {
+        continue;
+      }
+
+      const post = normalizePost(record);
+
+      if (post) {
+        allPosts.push(post);
+      }
+    }
+
+    // Prevent endless requests if the API repeats pages
+    if (newRecords === 0) {
+      console.warn(
+        "RankOnPilot returned duplicate articles. Pagination stopped."
+      );
+
+      break;
+    }
+
+    const pagination =
+      payload?.pagination ??
+      payload?.data?.pagination ??
+      payload?.meta ??
+      payload?.data?.meta ??
+      {};
+
+    const totalPages = Number(
+      pagination.totalPages ?? payload?.totalPages
+    );
+
+    const hasMore =
+      pagination.hasMore ?? payload?.hasMore;
+
+    if (
+      Number.isFinite(totalPages) &&
+      totalPages > 0 &&
+      page >= totalPages
+    ) {
+      break;
+    }
+
+    if (hasMore === false) {
+      break;
+    }
+
+    page++;
+  }
+
+  const posts = allPosts.sort(
+    (a, b) =>
+      (Date.parse(b.dateTime) || 0) -
+      (Date.parse(a.dateTime) || 0)
+  );
+
+  console.log("Total fetched articles:", posts.length);
+
+  return posts;
 }
 
 export function getBlogPost(posts, slug) {

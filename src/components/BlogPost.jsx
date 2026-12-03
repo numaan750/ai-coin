@@ -199,34 +199,10 @@ export default function BlogPost({ post, posts }) {
               <FaArrowUpRightFromSquare aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {relatedPosts.slice(0, 2).map((item) => (
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {relatedPosts.slice(0, 3).map((item) => (
               <BlogCard key={item.slug} post={item} />
             ))}
-            <Link
-              href="/blog"
-              className="flex min-h-64 flex-col justify-between rounded-2xl border border-[#F4C430]/30 bg-[#171717] p-6 transition-colors hover:border-[#F4C430] hover:bg-[#1d1b15]"
-            >
-              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F4C430]/10 text-2xl text-[#F4C430]">
-                +
-              </span>
-              <span>
-                <span className="block text-lg font-bold text-white">
-                  Explore all coin guides
-                </span>
-                <span className="mt-2 block text-sm leading-relaxed text-white/65">
-                  Browse every Coinora article and discover another topic to
-                  explore.
-                </span>
-                <span className="mt-4 inline-block text-sm font-semibold text-[#F4C430]">
-                  Visit the blog
-                  <FaArrowUpRightFromSquare
-                    aria-hidden="true"
-                    className="ml-1 inline"
-                  />
-                </span>
-              </span>
-            </Link>
           </div>
         </section>
       </div>

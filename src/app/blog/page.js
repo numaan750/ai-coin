@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import BlogCard from "@/components/BlogCard";
+import BlogCardList from "@/components/BlogCardList";
 import { getBlogPosts } from "@/lib/blogs";
 import { connection } from "next/server";
 
@@ -94,11 +94,7 @@ async function BlogListing() {
               Articles are temporarily unavailable. Please check back soon.
             </p>
           ) : blogPosts.length ? (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {blogPosts.map((post) => (
-                <BlogCard key={post.id || post.slug} post={post} />
-              ))}
-            </div>
+            <BlogCardList posts={blogPosts} />
           ) : (
             <p className="rounded-2xl border border-white/10 bg-[#171717] p-6 text-white/70 text-center">
               Blogs are coming soon. Please check back soon.

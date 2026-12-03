@@ -35,9 +35,12 @@ textarea {
 }
 
 .blog-content {
+  min-width: 0;
+  max-width: 100%;
   color: rgb(255 255 255 / 75%);
   font-size: 17px;
   line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
 .blog-content h2,
@@ -110,9 +113,20 @@ textarea {
   padding: 1rem 1.25rem;
 }
 
+.blog-table-scroll {
+  max-width: 100%;
+  margin: 1rem 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 .blog-content table {
-  width: 100%;
+  width: max(100%, 32rem);
+  min-width: 32rem;
+  table-layout: fixed;
   border-collapse: collapse;
+  margin: 0;
 }
 
 .blog-content th,
@@ -120,4 +134,14 @@ textarea {
   border: 1px solid rgb(255 255 255 / 15%);
   padding: 0.75rem;
   text-align: left;
+  min-width: 8rem;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.blog-content th {
+  border-bottom: 2px solid #f4c430;
+  background-color: #303030;
+  color: #fff;
+  font-weight: 700;
 }
