@@ -58,6 +58,59 @@ function getArticleHeadings(article, body) {
     .filter(Boolean);
 }
 
+function getArticleFaqs(record, article) {
+  const faqSource = [
+    article.faqs,
+    article.faqItems,
+    article.faq_items,
+    article.frequentlyAskedQuestions,
+    article.frequently_asked_questions,
+    article.faq,
+    article.FAQs,
+    article.seo?.faqs,
+    article.seo?.faq,
+    record?.faqs,
+    record?.faqItems,
+    record?.faq_items,
+    record?.faq,
+  ].find((value) => value && typeof value === "object");
+
+  const items = Array.isArray(faqSource)
+    ? faqSource
+    : Array.isArray(faqSource.items)
+      ? faqSource.items
+      : Array.isArray(faqSource.questions)
+        ? faqSource.questions
+        : [faqSource];
+
+  return items
+    .map((item) => {
+      const question = cleanText(
+        firstString(
+          item?.question,
+          item?.questionText,
+          item?.question_text,
+          item?.q,
+          item?.title,
+        ),
+      );
+      const answer = cleanText(
+        firstString(
+          item?.answer,
+          item?.answerText,
+          item?.answer_text,
+          item?.a,
+          item?.response,
+          item?.content,
+          item?.acceptedAnswer?.text,
+        ),
+      );
+
+      return question && answer ? { question, answer } : null;
+    })
+    .filter(Boolean);
+}
+
 function sanitizeArticleBody(body, sections) {
   let headingIndex = 0;
   const transformHeading = (tagName, attributes) => {
@@ -88,6 +141,7 @@ function sanitizeArticleBody(body, sections) {
       "h5",
       "h6",
       "table",
+      "iframe",
       "thead",
       "tbody",
       "tr",
@@ -107,11 +161,42 @@ function sanitizeArticleBody(body, sections) {
       h6: ["id"],
       th: ["colspan", "rowspan"],
       td: ["colspan", "rowspan"],
+      iframe: [
+        "src",
+        "title",
+        "class",
+        "width",
+        "height",
+        "allow",
+        "allowfullscreen",
+        "frameborder",
+        "loading",
+        "referrerpolicy",
+      ],
     },
     allowedSchemes: ["https", "http", "mailto"],
     allowProtocolRelative: false,
+    allowedIframeHostnames: [
+      "youtube.com",
+      "www.youtube.com",
+      "youtube-nocookie.com",
+      "www.youtube-nocookie.com",
+    ],
     transformTags: {
       ...headingTransforms,
+      iframe: (tagName, attributes) => {
+        if (!/^https:\/\//i.test(attributes.src ?? "")) {
+          return { tagName, attribs: {} };
+        }
+
+        return {
+          tagName,
+          attribs: {
+            ...attributes,
+            class: "block w-full max-w-full h-auto aspect-video rounded-xl",
+          },
+        };
+      },
       a: (tagName, attributes) => ({
         tagName,
         attribs: {
@@ -248,6 +333,7 @@ function normalizePost(record) {
       article.imageHeight,
       dimensions.height,
     ),
+    faqs: getArticleFaqs(record, article),
     sections,
     bodyHtml: sanitizeArticleBody(body, sections),
   };

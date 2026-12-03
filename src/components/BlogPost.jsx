@@ -8,6 +8,7 @@ import BlogCard from "@/components/BlogCard";
 
 export default function BlogPost({ post, posts }) {
   const [activeHeading, setActiveHeading] = useState(post.sections[0]?.id ?? "");
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const relatedPosts = posts
     .filter((item) => item.slug !== post.slug)
     .slice(0, 5);
@@ -19,19 +20,29 @@ export default function BlogPost({ post, posts }) {
 
     if (!headings.length) return undefined;
 
-    const observer = new IntersectionObserver(
-      () => {
-        const passedHeadings = headings.filter(
-          (heading) => heading.getBoundingClientRect().top <= 180,
-        );
-        const currentHeading = passedHeadings[passedHeadings.length - 1];
-        setActiveHeading(currentHeading?.id ?? headings[0].id);
-      },
-      { rootMargin: "-100px 0px -70% 0px", threshold: 0 },
-    );
+    let scheduledFrame = null;
+    const updateActiveHeading = () => {
+      scheduledFrame = null;
+      const currentHeading = headings
+        .filter((heading) => heading.getBoundingClientRect().top <= 180)
+        .at(-1);
+      setActiveHeading(currentHeading?.id ?? headings[0].id);
+    };
+    const handleScroll = () => {
+      if (scheduledFrame !== null) return;
+      scheduledFrame = window.requestAnimationFrame(updateActiveHeading);
+    };
 
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
+    updateActiveHeading();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+      if (scheduledFrame !== null) {
+        window.cancelAnimationFrame(scheduledFrame);
+      }
+    };
   }, [post.sections]);
 
   function scrollToHeading(event, sectionId) {
@@ -118,6 +129,67 @@ export default function BlogPost({ post, posts }) {
               className="blog-content mt-4"
               dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
             />
+            {post.faqs.length > 0 && (
+              <section
+                aria-labelledby="blog-faq-heading"
+                className="mt-12 min-w-0 border-t border-white/10 pt-8"
+              >
+                <h2
+                  id="blog-faq-heading"
+                  className="text-2xl font-bold text-white md:text-3xl"
+                >
+                  Frequently asked questions
+                </h2>
+                <div className="mt-6 space-y-3">
+                  {post.faqs.map((faq, index) => {
+                    const isOpen = openFaqIndex === index;
+
+                    return (
+                      <div
+                        key={`${faq.question}-${index}`}
+                        className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#171717]"
+                      >
+                        <button
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={`blog-faq-answer-${index}`}
+                          onClick={() =>
+                            setOpenFaqIndex(isOpen ? null : index)
+                          }
+                          className="flex w-full cursor-pointer items-start justify-between gap-4 px-4 py-4 text-left font-semibold text-white sm:px-5"
+                        >
+                          <span className="min-w-0 flex-1 break-words">
+                            {faq.question}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={`shrink-0 text-2xl leading-none text-[#F4C430] transition-transform duration-300 ${
+                              isOpen ? "rotate-45" : ""
+                            }`}
+                          >
+                            +
+                          </span>
+                        </button>
+                        <div
+                          id={`blog-faq-answer-${index}`}
+                          aria-hidden={!isOpen}
+                          inert={!isOpen}
+                          className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+                            isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                          }`}
+                        >
+                          <div className="min-h-0 overflow-hidden">
+                            <p className="border-t border-white/10 px-4 py-4 text-sm leading-relaxed text-white/75 sm:px-5 sm:text-base">
+                              {faq.answer}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
           </article>
 
           <aside className="space-y-5 lg:sticky lg:top-28">
