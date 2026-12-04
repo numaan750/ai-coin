@@ -52,7 +52,7 @@ function createEnglishContent(locale) {
       socialImageAlt: `Coinora AI Coin Identifier app screens for the ${regionName}`,
     },
     hero: {
-      title: "AI Coin Identifier: Discover the Story Behind Every Coin",
+      title: "AI Coin Identifier – Discover Every Coin",
       description:
         "AI Coin Identifier helps you identify coins from a photo, explore useful details, and learn more about old, rare, and modern coins.",
       cta: "Download AI Coin Identifier",
@@ -274,7 +274,7 @@ const frenchContent = {
     socialImageAlt: "Écrans de l'application Coinora AI Coin Identifier",
   },
   hero: {
-    title: "AI Coin Identifier : Découvrez l'histoire de chaque pièce",
+    title: "AI Coin Identifier – Découvrez chaque pièce",
     description:
       "AI Coin Identifier vous aide à identifier des pièces à partir d'une photo, à explorer leurs détails utiles et à en apprendre davantage sur les pièces anciennes, rares et modernes.",
     cta: "Télécharger AI Coin Identifier",
@@ -401,7 +401,7 @@ const russianContent = {
     socialImageAlt: "Экраны приложения Coinora AI Coin Identifier",
   },
   hero: {
-    title: "AI Coin Identifier: Узнайте историю каждой монеты",
+    title: "AI Coin Identifier – Откройте для себя каждую монету",
     description:
       "AI Coin Identifier помогает определять монеты по фотографии, изучать полезные сведения и узнавать больше о старых, редких и современных монетах.",
     cta: "Скачать AI Coin Identifier",
@@ -515,7 +515,7 @@ const chineseContent = {
     socialImageAlt: "Coinora AI Coin Identifier 应用截图",
   },
   hero: {
-    title: "AI Coin Identifier：探索每枚硬币背后的故事",
+    title: "AI Coin Identifier – 发现每枚硬币",
     description: "AI Coin Identifier 可通过照片识别硬币，查看实用信息，并了解古老、稀有和现代硬币。",
     cta: "下载 AI Coin Identifier",
     imageAlt: "使用 AI Coin Identifier 识别硬币",
@@ -628,7 +628,7 @@ const brazilianContent = {
     socialImageAlt: "Telas do aplicativo Coinora AI Coin Identifier",
   },
   hero: {
-    title: "AI Coin Identifier: Descubra a História por Trás de Cada Moeda",
+    title: "AI Coin Identifier – Descubra Cada Moeda",
     description: "O AI Coin Identifier ajuda você a identificar moedas por foto, explorar detalhes úteis e aprender mais sobre moedas antigas, raras e modernas.",
     cta: "Baixar AI Coin Identifier",
     imageAlt: "Identifique moedas com AI Coin Identifier",
@@ -740,7 +740,7 @@ const japaneseContent = {
     socialImageAlt: "Coinora AI Coin Identifier アプリの画面",
   },
   hero: {
-    title: "AI Coin Identifier：すべてのコインの物語を発見",
+    title: "AI Coin Identifier – すべてのコインを発見",
     description: "AI Coin Identifierは写真からコインを識別し、有用な情報を調べ、古いコイン、希少コイン、現代のコインについて詳しく学ぶのに役立ちます。",
     cta: "AI Coin Identifierをダウンロード",
     imageAlt: "AI Coin Identifierでコインを識別",
@@ -852,7 +852,7 @@ const mexicanContent = {
     socialImageAlt: "Pantallas de la aplicación Coinora AI Coin Identifier",
   },
   hero: {
-    title: "AI Coin Identifier: Descubre la Historia detrás de Cada Moneda",
+    title: "AI Coin Identifier – Descubre Cada Moneda",
     description: "AI Coin Identifier te ayuda a identificar monedas desde una foto, explorar detalles útiles y conocer más sobre monedas antiguas, raras y modernas.",
     cta: "Descargar AI Coin Identifier",
     imageAlt: "Identifica monedas con AI Coin Identifier",
@@ -965,7 +965,7 @@ const vietnameseContent = {
     socialImageAlt: "Ảnh màn hình ứng dụng Coinora AI Coin Identifier",
   },
   hero: {
-    title: "AI Coin Identifier: Khám phá câu chuyện sau mỗi đồng xu",
+    title: "AI Coin Identifier – Khám phá mọi đồng xu",
     description: "AI Coin Identifier giúp bạn nhận diện đồng xu qua ảnh, khám phá thông tin hữu ích và tìm hiểu thêm về đồng xu cổ, hiếm và hiện đại.",
     cta: "Tải AI Coin Identifier",
     imageAlt: "Nhận diện đồng xu bằng AI Coin Identifier",
@@ -1077,7 +1077,7 @@ const italianContent = {
     socialImageAlt: "Schermate dell'app Coinora AI Coin Identifier",
   },
   hero: {
-    title: "AI Coin Identifier: Scopri la storia dietro ogni moneta",
+    title: "AI Coin Identifier – Scopri ogni moneta",
     description: "AI Coin Identifier ti aiuta a identificare le monete da una foto, esplorare dettagli utili e conoscere monete antiche, rare e moderne.",
     cta: "Scarica AI Coin Identifier",
     imageAlt: "Identifica monete con AI Coin Identifier",
@@ -1189,7 +1189,7 @@ const saudiContent = {
     socialImageAlt: "شاشات تطبيق Coinora AI Coin Identifier",
   },
   hero: {
-    title: "AI Coin Identifier: اكتشف القصة خلف كل عملة",
+    title: "AI Coin Identifier – اكتشف كل عملة",
     description: "يساعدك AI Coin Identifier على التعرف على العملات من الصور واستكشاف التفاصيل المفيدة ومعرفة المزيد عن العملات القديمة والنادرة والحديثة.",
     cta: "تنزيل AI Coin Identifier",
     imageAlt: "التعرف على العملات باستخدام AI Coin Identifier",
@@ -1302,7 +1302,7 @@ const germanContent = {
     socialImageAlt: "App-Ansichten des Coinora AI Coin Identifier",
   },
   hero: {
-    title: "AI Coin Identifier: Entdecke die Geschichte hinter jeder Münze",
+    title: "AI Coin Identifier – Entdecke jede Münze",
     description:
       "Der AI Coin Identifier hilft dir, Münzen anhand eines Fotos zu bestimmen, nützliche Details zu entdecken und mehr über alte, seltene und moderne Münzen zu erfahren.",
     cta: "AI Coin Identifier herunterladen",
