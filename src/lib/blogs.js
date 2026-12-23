@@ -227,11 +227,22 @@ function imageUrl(image) {
   const value =
     typeof image === "string"
       ? image
-      : image?.url ?? image?.src ?? image?.secure_url;
+      : image?.url ??
+        image?.src ??
+        image?.secure_url ??
+        image?.data?.url ??
+        image?.data?.attributes?.url ??
+        image?.attributes?.url ??
+        image?.formats?.large?.url ??
+        image?.formats?.medium?.url ??
+        image?.formats?.thumbnail?.url;
   if (typeof value !== "string" || !value.trim()) return "";
 
   try {
-    return new URL(value, process.env.RANKONPILOT_API_URL).toString();
+    const url = new URL(value, process.env.RANKONPILOT_API_URL);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.toString()
+      : "";
   } catch {
     return "";
   }
@@ -285,6 +296,8 @@ function normalizePost(record) {
   const image =
     article.featuredImage ??
     article.featured_image ??
+    article.featuredImageUrl ??
+    article.featured_image_url ??
     article.coverImage ??
     article.cover_image ??
     article.image;
@@ -302,7 +315,10 @@ function normalizePost(record) {
       article.createdAt ??
       article.date,
   );
-  const dimensions = typeof image === "object" ? image : {};
+  const dimensions =
+    typeof image === "object"
+      ? image?.data?.attributes ?? image?.attributes ?? image
+      : {};
 
   return {
     id: firstString(article.id),
@@ -384,16 +400,14 @@ function getRecordWebsiteUrl(record) {
   );
 }
 
-export async function getBlogPosts() {
+function getBlogApiConfig() {
   const apiUrl = process.env.RANKONPILOT_API_URL?.trim();
   const endpoint = process.env.RANKONPILOT_BLOG_ENDPOINT?.trim();
   const apiKey = process.env.RANKONPILOT_API_KEY?.trim();
   const websiteUrl = process.env.RANKONPILOT_WEBSITE_URL?.trim();
 
   if (!apiUrl || !endpoint || !apiKey || !websiteUrl) {
-    throw new Error(
-      "RankOnPilot environment variables are missing."
-    );
+    throw new Error("RankOnPilot environment variables are missing.");
   }
 
   const expectedOrigin = normalizedOrigin(websiteUrl);
@@ -401,6 +415,32 @@ export async function getBlogPosts() {
   if (!expectedOrigin) {
     throw new Error("RankOnPilot website URL is invalid.");
   }
+
+  return { apiUrl, endpoint, apiKey, websiteUrl, expectedOrigin };
+}
+
+function findPostRecord(payload, slug) {
+  const candidates = [
+    ...(extractRecords(payload) ?? []),
+    payload,
+    payload?.blog,
+    payload?.post,
+    payload?.article,
+    payload?.data,
+    payload?.data?.blog,
+    payload?.data?.post,
+    payload?.data?.article,
+  ];
+
+  return candidates.find((record) => {
+    const article = record?.article ?? record?.post ?? record;
+    return firstString(article?.slug) === slug;
+  });
+}
+
+export async function getBlogPosts() {
+  const { apiUrl, endpoint, apiKey, websiteUrl, expectedOrigin } =
+    getBlogApiConfig();
 
   const allPosts = [];
   const seenSlugs = new Set();
@@ -573,6 +613,66 @@ export async function getBlogPosts() {
   return posts;
 }
 
-export function getBlogPost(posts, slug) {
-  return posts.find((post) => post.slug === slug);
+export async function getBlogPostBySlug(slug) {
+  const { apiUrl, endpoint, apiKey, websiteUrl, expectedOrigin } =
+    getBlogApiConfig();
+  const requestUrl = new URL(endpoint, apiUrl);
+  requestUrl.searchParams.set("websiteUrl", websiteUrl);
+  requestUrl.searchParams.set("slug", slug);
+  requestUrl.searchParams.set("limit", "1");
+
+  const response = await fetch(requestUrl.toString(), {
+    method: "GET",
+    cache: "no-store",
+    headers: {
+      Accept: "application/json",
+      "x-api-key": apiKey,
+    },
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text();
+
+    if (process.env.NODE_ENV === "development") {
+      console.error("RankOnPilot API error:", {
+        status: response.status,
+        slug,
+        message: errorBody.replaceAll(apiKey, "[REDACTED]").slice(0, 1000),
+      });
+    }
+
+    throw new Error(
+      `RankOnPilot API failed with HTTP ${response.status} for article ${slug}.`,
+    );
+  }
+
+  const payload = await response.json();
+  const record = findPostRecord(payload, slug);
+  if (!record) return null;
+
+  const article = record?.article ?? record?.post ?? record;
+  const responseWebsiteUrl = firstString(
+    payload?.website?.url,
+    payload?.data?.website?.url,
+  );
+  const recordWebsiteUrl = getRecordWebsiteUrl(record) || responseWebsiteUrl;
+  const status = String(record?.status ?? article?.status ?? "")
+    .trim()
+    .toLowerCase();
+
+  if (
+    (recordWebsiteUrl &&
+      normalizedOrigin(recordWebsiteUrl) !== expectedOrigin) ||
+    (status && status !== "published") ||
+    article.published === false ||
+    article.isPublished === false ||
+    record.published === false ||
+    record.isPublished === false
+  ) {
+    return null;
+  }
+
+  return normalizePost(record);
 }

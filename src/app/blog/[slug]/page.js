@@ -1,15 +1,17 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { cache } from "react";
 import BlogPost from "@/components/BlogPost";
-import { getBlogPost, getBlogPosts } from "@/lib/blogs";
+import { getBlogPostBySlug } from "@/lib/blogs";
 
 export const instant = false;
 
+const getCachedBlogPostBySlug = cache(getBlogPostBySlug);
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const posts = await getBlogPosts();
-  const post = getBlogPost(posts, slug);
+  const post = await getCachedBlogPostBySlug(slug);
 
   if (!post) {
     return { title: "Article not found | Coinora Blog" };
@@ -109,12 +111,11 @@ function BlogPostLoading() {
 async function BlogPostContent({ params }) {
   await connection();
   const { slug } = await params;
-  const posts = await getBlogPosts();
-  const post = getBlogPost(posts, slug);
+  const post = await getCachedBlogPostBySlug(slug);
 
   if (!post) notFound();
 
-  return <BlogPost post={post} posts={posts} />;
+  return <BlogPost post={post} />;
 }
 
 export default function BlogPostPage({ params }) {

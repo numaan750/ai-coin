@@ -6,7 +6,7 @@ import Link from "next/link";
 import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 import BlogCard from "@/components/BlogCard";
 
-export default function BlogPost({ post, posts }) {
+export default function BlogPost({ post, posts = [] }) {
   const [activeHeading, setActiveHeading] = useState(post.sections[0]?.id ?? "");
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const relatedPosts = posts
@@ -93,6 +93,7 @@ export default function BlogPost({ post, posts }) {
                     alt={post.imageAlt}
                     fill
                     priority
+                    unoptimized
                     sizes="(max-width: 1024px) 90vw, 65vw"
                     className="object-cover"
                   />
@@ -226,12 +227,17 @@ export default function BlogPost({ post, posts }) {
               )}
             </nav>
 
-            <section className="rounded-2xl border border-white/10 bg-[#171717] p-5">
-              <h2 className="text-base font-bold text-white">Related articles</h2>
-              {relatedPosts.length ? (
+            {relatedPosts.length > 0 && (
+              <section className="rounded-2xl border border-white/10 bg-[#171717] p-5">
+                <h2 className="text-base font-bold text-white">
+                  Related articles
+                </h2>
                 <ul className="mt-3 divide-y divide-white/10">
                   {relatedPosts.map((relatedPost) => (
-                    <li key={relatedPost.slug} className="py-3 first:pt-0 last:pb-0">
+                    <li
+                      key={relatedPost.slug}
+                      className="py-3 first:pt-0 last:pb-0"
+                    >
                       <Link
                         href={`/blog/${relatedPost.slug}`}
                         className="text-sm font-medium leading-snug text-white/75 hover:text-[#F4C430]"
@@ -244,39 +250,37 @@ export default function BlogPost({ post, posts }) {
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className="mt-3 text-sm leading-relaxed text-white/65">
-                  More coin collecting guides are on the way.
-                </p>
-              )}
-            </section>
+              </section>
+            )}
           </aside>
         </div>
 
-        <section className="mt-12 border-t border-white/10 pt-8">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="text-xs font-bold tracking-[0.16em] text-[#F4C430]">
-                KEEP EXPLORING
-              </p>
-              <h2 className="mt-2 text-2xl font-bold text-white">
-                More coin guides
-              </h2>
+        {relatedPosts.length > 0 && (
+          <section className="mt-12 border-t border-white/10 pt-8">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold tracking-[0.16em] text-[#F4C430]">
+                  KEEP EXPLORING
+                </p>
+                <h2 className="mt-2 text-2xl font-bold text-white">
+                  More coin guides
+                </h2>
+              </div>
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[#F4C430] hover:text-white"
+              >
+                All articles
+                <FaArrowUpRightFromSquare aria-hidden="true" />
+              </Link>
             </div>
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#F4C430] hover:text-white"
-            >
-              All articles
-              <FaArrowUpRightFromSquare aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {relatedPosts.slice(0, 3).map((item) => (
-              <BlogCard key={item.slug} post={item} />
-            ))}
-          </div>
-        </section>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {relatedPosts.slice(0, 3).map((item) => (
+                <BlogCard key={item.slug} post={item} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );
